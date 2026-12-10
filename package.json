@@ -1,0 +1,20 @@
+{
+  "name": "portrait-builder",
+  "version": "2.0.0",
+  "description": "Web app that transforms any uploaded portrait into an animated, shareable Portrait Builder with expiring links.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.22.1",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.3.0"
+  }
+}

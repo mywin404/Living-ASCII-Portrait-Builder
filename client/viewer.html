@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portrait Builder</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="viewer-body">
+  <canvas id="wallpaper" aria-label="Animated Portrait Builder Canvas"></canvas>
+
+  <!-- Unobtrusive floating HUD -->
+  <header id="viewer-hud" class="viewer-hud hidden" aria-label="Portrait controls">
+    <div class="hud-group">
+      <span id="hud-title" class="hud-pill hidden"></span>
+      <span id="hud-countdown" class="hud-pill" aria-live="polite">Expires in --:--</span>
+    </div>
+
+    <div class="hud-group">
+      <button type="button" id="features-btn" class="hud-pill" aria-expanded="false" aria-controls="features-drawer" aria-label="Toggle features panel (F)">
+        Features
+      </button>
+    </div>
+  </header>
+
+  <!-- Unified Right-Side Features & Controls Drawer -->
+  <aside id="features-drawer" class="features-drawer hidden" aria-label="Live portrait features and controls">
+    <div class="features-drawer-header">
+      <h2>Controls &amp; Features</h2>
+      <button type="button" id="features-close-btn" class="hud-pill" aria-label="Close features panel">Close</button>
+    </div>
+
+    <div class="features-list">
+      <div class="feature-select-row">
+        <label for="hud-preset">Theme</label>
+        <select id="hud-preset" class="hud-select" aria-label="Color theme">
+          <option value="silver">Silver</option>
+          <option value="color">True Color</option>
+          <option value="amber">Amber</option>
+        </select>
+      </div>
+
+      <div class="feature-select-row">
+        <span>Manual Zoom</span>
+        <div class="drawer-zoom-btns">
+          <button type="button" id="zoom-out-btn" class="hud-pill" aria-label="Zoom out (-)">-</button>
+          <button type="button" id="zoom-in-btn" class="hud-pill" aria-label="Zoom in (+)">+</button>
+        </div>
+      </div>
+
+      <label class="feature-toggle" for="feat-hair-wind">
+        <div class="feature-copy">
+          <span class="feature-title">Hair Wind</span>
+          <span class="feature-desc">Sways hair strands and flyaway wisps in the selected wind direction.</span>
+        </div>
+        <input type="checkbox" id="feat-hair-wind" checked />
+      </label>
+
+      <div id="feat-wind-dir-row" class="feature-select-row feature-sub-row">
+        <label for="feat-wind-dir">Wind Direction</label>
+        <select id="feat-wind-dir" class="hud-select">
+          <option value="right">Breeze Right</option>
+          <option value="left">Breeze Left</option>
+          <option value="calm">Calm</option>
+        </select>
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" id="replay-btn" class="hud-pill" aria-label="Replay intro animation (R)">Replay (R)</button>
+        <button type="button" id="save-btn" class="hud-pill" aria-label="Save portrait as PNG (S)">Save PNG (S)</button>
+        <button type="button" id="export-html-btn" class="hud-pill" aria-label="Export standalone offline HTML">Export HTML</button>
+        <button type="button" id="fullscreen-btn" class="hud-pill" aria-label="Toggle fullscreen">Fullscreen</button>
+        <a href="/" class="hud-pill">Create Your Own</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Loading / Expired / Not Found Screen -->
+  <main id="state-screen" class="viewer-state-screen" role="status">
+    <section class="card state-card">
+      <h1 id="state-title">Loading Portrait...</h1>
+      <p id="state-message">Fetching ASCII matrix from server.</p>
+      <form id="passcode-form" class="state-passcode-form hidden" novalidate>
+        <label for="unlock-passcode-input" class="sr-only">Passcode</label>
+        <input
+          id="unlock-passcode-input"
+          type="password"
+          class="text-input"
+          maxlength="64"
+          placeholder="Enter passcode"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="unlock-btn" class="btn btn-primary">Unlock</button>
+      </form>
+      <p id="unlock-error" class="alert alert-error hidden" role="alert"></p>
+      <a id="state-cta" href="/" class="btn btn-primary hidden">Create a New Portrait</a>
+    </section>
+  </main>
+
+  <script type="module" src="/viewer.js"></script>
+</body>
+</html>

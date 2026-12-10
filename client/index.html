@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portrait Builder — Create &amp; Share</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script
+    src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"
+    integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz"
+    crossorigin="anonymous"
+    defer
+  ></script>
+</head>
+<body class="landing-body">
+  <main class="app-shell">
+    <header class="hero">
+      <span class="hero-badge">Client-Side ASCII Synthesis</span>
+      <h1>Portrait Builder</h1>
+      <p>
+        Transform any portrait into a living, breathing ASCII artwork with blinking eyes,
+        flowing hair, and interactive ripples — on a private, expiring link.
+      </p>
+    </header>
+
+    <!-- Upload & Configure (2-Column Layout) -->
+    <section id="create-card" aria-label="Create ASCII portrait">
+      <form id="portrait-form" class="create-layout" novalidate>
+        <div class="card create-main-card">
+        <div
+          id="dropzone"
+          class="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="Upload portrait image by clicking or dragging and dropping"
+        >
+          <input
+            id="file-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+          />
+          <div class="dropzone-icon" aria-hidden="true">[ + ]</div>
+          <div class="dropzone-title">Drop your photo here, or click to browse</div>
+          <div class="dropzone-sub">JPG, PNG, or WEBP &middot; Max 10 MB</div>
+        </div>
+
+        <div id="preview-wrap" class="preview-wrap hidden">
+          <img id="preview-img" class="preview-img" alt="Selected portrait preview" />
+          <div class="preview-meta">
+            <div id="preview-name" class="preview-name"></div>
+            <div id="preview-size" class="preview-size"></div>
+          </div>
+          <button type="button" id="calib-toggle-btn" class="btn btn-ghost">Calibrate Eyes</button>
+          <button type="button" id="clear-file-btn" class="btn btn-ghost">Remove</button>
+        </div>
+
+        <div id="calib-wrap" class="calib-wrap hidden" aria-live="polite">
+          <div class="calib-header">
+            <span id="calib-prompt" class="calib-prompt">Click 1/3: Left eye center</span>
+            <button type="button" id="calib-reset-btn" class="btn btn-ghost">Reset</button>
+          </div>
+          <div id="calib-stage" class="calib-stage">
+            <img id="calib-img" class="calib-img" alt="Calibration preview" />
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label for="title-input" class="form-label">Title (optional)</label>
+          <input
+            id="title-input"
+            type="text"
+            class="text-input"
+            maxlength="80"
+            placeholder="e.g. Midnight Portrait"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-section">
+          <span class="form-label">Link Expiry (required)</span>
+          <div class="expiry-grid" role="radiogroup" aria-label="Link expiry duration">
+            <label class="expiry-option">
+              <input type="radio" name="expiry" value="3600" checked />
+              <span class="expiry-pill">1 hour</span>
+            </label>
+            <label class="expiry-option">
+              <input type="radio" name="expiry" value="7200" />
+              <span class="expiry-pill">2 hours</span>
+            </label>
+            <label class="expiry-option">
+              <input type="radio" name="expiry" value="custom" />
+              <span class="expiry-pill">Custom</span>
+            </label>
+          </div>
+
+          <div id="custom-expiry-wrap" class="custom-expiry-row hidden">
+            <div>
+              <label for="custom-value" class="sr-only">Custom expiry amount</label>
+              <input
+                id="custom-value"
+                type="number"
+                class="text-input"
+                min="1"
+                max="10080"
+                step="any"
+                value="30"
+                placeholder="Amount"
+              />
+            </div>
+            <div>
+              <label for="custom-unit" class="sr-only">Custom expiry unit</label>
+              <select id="custom-unit" class="select-input">
+                <option value="minutes" selected>Minutes</option>
+                <option value="hours">Hours</option>
+                <option value="days">Days</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint-text">Minimum 5 minutes, maximum 7 days.</p>
+        </div>
+
+        <div class="form-section options-row">
+          <div>
+            <label for="preset-select" class="form-label">Theme</label>
+            <select id="preset-select" class="select-input">
+              <option value="silver" selected>Cool Silver (Original)</option>
+              <option value="color">True Color ASCII</option>
+              <option value="amber">Amber Terminal</option>
+            </select>
+          </div>
+          <div>
+            <label for="ramp-select" class="form-label">Character Set</label>
+            <select id="ramp-select" class="select-input">
+              <option value=" .,:;-~=+*!?#%@08&amp;$" selected>Classic Rich</option>
+              <option value=" .:-=+*#%@">Minimal Clean</option>
+              <option value=" .'`^&quot;,:;Il!i&gt;&lt;~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&amp;8%B@$">Ultra Dense</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label for="passcode-input" class="form-label">Passcode (optional)</label>
+          <input
+            id="passcode-input"
+            type="password"
+            class="text-input"
+            maxlength="64"
+            placeholder="Leave blank for open link"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div id="error-box" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="progress-wrap" class="progress-wrap hidden" aria-live="polite">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="progress-label">
+            <span id="progress-text">Processing...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+        </div>
+
+        <button type="submit" id="generate-btn" class="btn btn-primary" disabled>
+          Generate Living Portrait
+        </button>
+        </div>
+
+        <aside id="options-card" class="card create-options-card" aria-label="Portrait Effects &amp; Privacy Options">
+          <span class="form-label">Portrait Effects &amp; Privacy Options</span>
+          <div class="checkbox-list">
+            <label class="checkbox-row-card" for="remove-bg-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Remove Light Background</span>
+                <span class="checkbox-desc">Flood-fills white or transparent borders and softly feathers the portrait silhouette into the backdrop.</span>
+              </div>
+              <input type="checkbox" id="remove-bg-check" checked />
+            </label>
+
+            <label class="checkbox-row-card" for="enable-eyes-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Eye Blink &amp; Gaze</span>
+                <span class="checkbox-desc">Animates natural blinking and subtle pupil tracking toward the viewer's cursor.</span>
+              </div>
+              <input type="checkbox" id="enable-eyes-check" checked />
+            </label>
+
+            <label class="checkbox-row-card" for="enable-wind-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Hair Wind</span>
+                <span class="checkbox-desc">Applies directional breeze sway and flyaway strand motion to hair around the face.</span>
+              </div>
+              <input type="checkbox" id="enable-wind-check" checked />
+            </label>
+
+            <div id="wind-dir-wrap" class="checkbox-sub-field">
+              <label for="wind-select" class="form-label">Hair Wind Direction</label>
+              <select id="wind-select" class="select-input">
+                <option value="right" selected>Breeze Right</option>
+                <option value="left">Breeze Left</option>
+                <option value="calm">Calm</option>
+              </select>
+            </div>
+
+            <label class="checkbox-row-card" for="enable-zoom-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Camera Zoom</span>
+                <span class="checkbox-desc">Starts with a close-up on the eyes during reveal, then pulls back into the full portrait.</span>
+              </div>
+              <input type="checkbox" id="enable-zoom-check" checked />
+            </label>
+
+            <label class="checkbox-row-card" for="enable-glow-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Bloom Glow</span>
+                <span class="checkbox-desc">Adds a soft luminous bloom over bright ASCII highlights in dark themes.</span>
+              </div>
+              <input type="checkbox" id="enable-glow-check" checked />
+            </label>
+
+            <label class="checkbox-row-card" for="enable-grain-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Film Grain</span>
+                <span class="checkbox-desc">Overlays subtle animated film grain texture across the canvas.</span>
+              </div>
+              <input type="checkbox" id="enable-grain-check" checked />
+            </label>
+
+            <label class="checkbox-row-card" for="enable-backdrop-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">ASCII Backdrop</span>
+                <span class="checkbox-desc">Renders drifting background characters, a diagonal light beam, and floating dust motes.</span>
+              </div>
+              <input type="checkbox" id="enable-backdrop-check" checked />
+            </label>
+
+            <label class="checkbox-row-card" for="burn-after-view-check">
+              <div class="checkbox-copy">
+                <span class="checkbox-title">Burn After 1st View</span>
+                <span class="checkbox-desc">Permanently deletes the portrait from the server immediately after it is viewed once.</span>
+              </div>
+              <input type="checkbox" id="burn-after-view-check" />
+            </label>
+          </div>
+        </aside>
+      </form>
+    </section>
+
+    <!-- Result Card -->
+    <section id="result-card" class="card hidden" aria-label="Shareable portrait link">
+      <div class="result-header">
+        <span class="result-status">&#9679; Portrait Ready</span>
+        <span id="result-countdown" class="countdown-badge" aria-live="polite">Expires in --:--</span>
+      </div>
+
+      <div id="no-face-notice" class="alert alert-warning hidden" role="status">
+        No face was detected in this photo — generated a classic brightness-based ASCII render without eye or hair animation.
+      </div>
+
+      <div class="share-row">
+        <label for="share-url" class="sr-only">Shareable portrait link</label>
+        <input id="share-url" type="text" class="text-input" readonly />
+        <button type="button" id="copy-btn" class="btn btn-secondary">Copy Link</button>
+      </div>
+
+      <div class="qr-section">
+        <div id="qr-box" class="qr-box" aria-label="QR code for shareable link"></div>
+        <div class="qr-info">
+          <strong>Scan to open on mobile</strong>
+          <span>This link and all ASCII data will automatically self-destruct when the timer reaches zero.</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <a id="open-link-btn" href="#" class="btn btn-primary">Open Fullscreen</a>
+        <button type="button" id="create-another-btn" class="btn btn-secondary">Create Another</button>
+      </div>
+    </section>
+
+    <p class="privacy-note">
+      Privacy-first: your original photo is processed locally in your browser and is never uploaded or stored on the server.
+    </p>
+  </main>
+
+  <script type="module" src="/upload.js"></script>
+</body>
+</html>
